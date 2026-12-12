@@ -297,7 +297,7 @@ class AuthManager:
         except Exception as e:
             logger.error(f"Failed to cache credentials: {e}")
 
-    def _offline_login(self, username: str, password: str) -> bool:
+    '''def _offline_login(self, username: str, password: str) -> bool:
         """Attempt offline authentication using cached credentials."""
         logger.debug(f"Attempting offline login for {username}")
 
@@ -326,6 +326,69 @@ class AuthManager:
         self._token_expiry = payload.get("exp")
 
         logger.info(f"Offline login successful for {username}")
+        return True'''
+    def _offline_login(self, username: str, password: str) -> bool:
+        """
+        Attempt offline authentication.
+
+        Two paths, in order:
+          1. Cached JWT from a previous online login (fast path).
+          2. Local password check against the users table — required
+             for users who signed up on this machine but have not
+             logged in online yet, or for users whose token expired.
+        """
+        logger.debug(f"Attempting offline login for {username}")
+
+        # Path 1: cached token
+        cached = self.db.get_cached_user(username)
+        if cached and cached.get("token"):
+            try:
+                payload = self._decode_and_validate_token(cached["token"])
+                self.current_user = cached.get("user_info", {})
+                self.permissions = set(cached.get("permissions", []))
+                self._token = cached["token"]
+                self._token_expiry = payload.get("exp")
+                logger.info(f"Offline login via cached token: {username}")
+                return True
+            except JWTError:
+                logger.debug(
+                    f"Cached token for {username} is invalid or expired"
+                )
+
+        # Path 2: local password check
+        try:
+            local_user = self.db.authenticate_user(username, password)
+        except Exception as e:
+            logger.error(f"Local authentication error: {e}")
+            local_user = None
+
+        if not local_user:
+            logger.warning(f"Offline login failed for {username}")
+            raise InvalidCredentialsError("Invalid credentials (offline)")
+
+        role = local_user.get("role") or "staff"
+        try:
+            permissions = self.db.get_user_role_permissions(role)
+        except Exception:
+            permissions = ["view_dashboard"]
+
+        user_info = {
+            "id": local_user.get("id"),
+            "username": local_user.get("username"),
+            "full_name": local_user.get("full_name"),
+            "email": local_user.get("email"),
+            "roles": [role],
+            "permissions": permissions,
+        }
+        self.current_user = user_info
+        self.permissions = set(permissions)
+        self._token = None
+        self._token_expiry = None
+
+        logger.info(
+            f"Offline login successful via local DB for {username} "
+            f"(role={role}, permissions={permissions})"
+        )
         return True
 
     def _is_locked_out(self) -> bool:
@@ -483,7 +546,7 @@ class AuthManager:
             logger.error(f"Password change error: {e}")
             raise AuthError(f"Password change failed: {e}")
 
-    def request_password_reset(self, email: str) -> bool:
+    '''def request_password_reset(self, email: str) -> bool:
         try:
             response = self.api.request(
                 "POST",
@@ -497,4 +560,21 @@ class AuthManager:
             raise AuthError("Cannot request password reset while offline")
         except Exception as e:
             logger.error(f"Password reset request error: {e}")
+            return False'''
+    # core/auth_manager.py — request_password_reset
+    def request_password_reset(self, email: str) -> bool:
+        try:
+            response = self.api.request(
+                "POST", "/auth/password/request",
+                json={"email": email},
+                need_auth=False,
+                timeout=30.0,
+            )
+            return response.get("status") == "success"
+        except ConnectionError:
+            raise AuthError("Cannot request password reset while offline")
+        except Exception as e:
+            logger.error(f"Password reset request error: {e}")
             return False
+
+

@@ -28,6 +28,13 @@ from cryptography.fernet import Fernet
 
 logger = logging.getLogger(__name__)
 
+# ---------------------------------------------------------------------------
+# Application identity — MUST match the QSettings identity used by
+# APIClient, EnvironmentManager, ThemeManager, and MainApp.
+# ---------------------------------------------------------------------------
+APP_ORG  = "ICTAuthority"
+APP_NAME = "AccessControl"
+
 # Application Paths
 
 @dataclass
@@ -940,6 +947,43 @@ class Config:
             "frozen",
             False,
         )
+    
+        # First-run marker ---------------------------------------------------
+
+    @classmethod
+    def is_first_run(cls) -> bool:
+        """
+        True if the user has not completed first-launch setup.
+        Reads `first_run` from app_data.json. Defaults to True if the
+        file is missing or unreadable, which is the safe behaviour —
+        the network gate will run once and only once.
+        """
+        config_file = cls.get_data_dir() / "app_data.json"
+        if not config_file.exists():
+            return True
+        try:
+            with open(config_file, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            return bool(data.get("first_run", True))
+        except Exception:
+            return True
+
+    @classmethod
+    def mark_first_run_complete(cls):
+        """Flip `first_run` to False in app_data.json."""
+        config_file = cls.get_data_dir() / "app_data.json"
+        data = {}
+        try:
+            if config_file.exists():
+                with open(config_file, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+            data["first_run"] = False
+            config_file.parent.mkdir(parents=True, exist_ok=True)
+            with open(config_file, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2)
+            logger.info("First-run marker cleared")
+        except Exception as exc:
+            logger.warning(f"Failed to update first_run marker: {exc}")
 
     # Initialization
     

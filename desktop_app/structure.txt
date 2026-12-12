@@ -1,0 +1,467 @@
+desktop_app
+ ┣ assets
+ ┃ ┣ icons
+ ┃ ┃ ┣ access_logs.svg
+ ┃ ┃ ┣ add.svg
+ ┃ ┃ ┣ arrow_back.svg
+ ┃ ┃ ┣ arrow_forward.svg
+ ┃ ┃ ┣ badge.svg
+ ┃ ┃ ┣ building.svg
+ ┃ ┃ ┣ cancel.svg
+ ┃ ┃ ┣ check.svg
+ ┃ ┃ ┣ check_in.svg
+ ┃ ┃ ┣ check_out.svg
+ ┃ ┃ ┣ close.svg
+ ┃ ┃ ┣ dashboard.svg
+ ┃ ┃ ┣ delete.svg
+ ┃ ┃ ┣ edit.svg
+ ┃ ┃ ┣ email.svg
+ ┃ ┃ ┣ employees.svg
+ ┃ ┃ ┣ export.svg
+ ┃ ┃ ┣ eye.svg
+ ┃ ┃ ┣ eye_off.svg
+ ┃ ┃ ┣ field_config.svg
+ ┃ ┃ ┣ help.svg
+ ┃ ┃ ┣ home.svg
+ ┃ ┃ ┣ id.svg
+ ┃ ┃ ┣ info.svg
+ ┃ ┃ ┣ loading.svg
+ ┃ ┃ ┣ lock.svg
+ ┃ ┃ ┣ login.svg
+ ┃ ┃ ┣ logo.svg
+ ┃ ┃ ┣ logout.svg
+ ┃ ┃ ┣ menu.svg
+ ┃ ┃ ┣ notifications.svg
+ ┃ ┃ ┣ phone.svg
+ ┃ ┃ ┣ profile.svg
+ ┃ ┃ ┣ refresh.svg
+ ┃ ┃ ┣ remove.svg
+ ┃ ┃ ┣ report.svg
+ ┃ ┃ ┣ save.svg
+ ┃ ┃ ┣ search.svg
+ ┃ ┃ ┣ settings.svg
+ ┃ ┃ ┣ theme.svg
+ ┃ ┃ ┣ theme_dark.svg
+ ┃ ┃ ┣ theme_light.svg
+ ┃ ┃ ┣ user.svg
+ ┃ ┃ ┣ visitors.svg
+ ┃ ┃ ┗ warning.svg
+ ┃ ┗ images
+ ┃ ┃ ┣ icta-desktop-logo1.png
+ ┃ ┃ ┣ icta1.jpg
+ ┃ ┃ ┣ ictalogo-light.png
+ ┃ ┃ ┗ ictaLogo_dark.png
+ ┣ build
+ ┃ ┗ main
+ ┃ ┃ ┣ localpycs
+ ┃ ┃ ┃ ┣ pyimod01_archive.pyc
+ ┃ ┃ ┃ ┣ pyimod02_importers.pyc
+ ┃ ┃ ┃ ┣ pyimod03_ctypes.pyc
+ ┃ ┃ ┃ ┣ pyimod04_pywin32.pyc
+ ┃ ┃ ┃ ┗ struct.pyc
+ ┃ ┃ ┣ Access_Control_System.exe
+ ┃ ┃ ┣ Access_Control_System.pkg
+ ┃ ┃ ┣ Analysis-00.toc
+ ┃ ┃ ┣ base_library.zip
+ ┃ ┃ ┣ COLLECT-00.toc
+ ┃ ┃ ┣ EXE-00.toc
+ ┃ ┃ ┣ PKG-00.toc
+ ┃ ┃ ┣ PYZ-00.pyz
+ ┃ ┃ ┣ PYZ-00.toc
+ ┃ ┃ ┣ warn-main.txt
+ ┃ ┃ ┗ xref-main.html
+ ┣ core
+ ┃ ┣ __pycache__
+ ┃ ┃ ┣ api_client.cpython-311.pyc
+ ┃ ┃ ┣ app.cpython-311.pyc
+ ┃ ┃ ┣ auth_manager.cpython-311.pyc
+ ┃ ┃ ┣ data_service.cpython-311.pyc
+ ┃ ┃ ┣ env_manager.cpython-311.pyc
+ ┃ ┃ ┣ icon_manager.cpython-311.pyc
+ ┃ ┃ ┣ log_uploader.cpython-311.pyc
+ ┃ ┃ ┣ perf_monitor.cpython-311.pyc
+ ┃ ┃ ┣ sync_manager.cpython-311.pyc
+ ┃ ┃ ┣ theme_manager.cpython-311.pyc
+ ┃ ┃ ┣ tokens.cpython-311.pyc
+ ┃ ┃ ┣ update_checker.cpython-311.pyc
+ ┃ ┃ ┗ __init__.cpython-311.pyc
+ ┃ ┣ api_client.py
+ ┃ ┣ app.py
+ ┃ ┣ app_active_view.txt
+ ┃ ┣ app_raw_dump.txt
+ ┃ ┣ auth_manager.py
+ ┃ ┣ data_service.py
+ ┃ ┣ env_manager.py
+ ┃ ┣ icon_manager.py
+ ┃ ┣ log_uploader.py
+ ┃ ┣ offline_queue.py
+ ┃ ┣ perf_monitor.py
+ ┃ ┣ sync_manager.py
+ ┃ ┣ theme_manager.py
+ ┃ ┣ tokens.py
+ ┃ ┣ update_checker.py
+ ┃ ┗ __init__.py
+ ┣ data
+ ┃ ┣ access_control.db
+ ┃ ┗ secret.key
+ ┣ database
+ ┃ ┣ __pycache__
+ ┃ ┃ ┗ db_manager.cpython-311.pyc
+ ┃ ┗ db_manager.py
+ ┣ dialogs
+ ┃ ┣ __pycache__
+ ┃ ┃ ┣ connection_settings_dialog.cpython-311.pyc
+ ┃ ┃ ┣ forgot_password_dialog.cpython-311.pyc
+ ┃ ┃ ┣ reset_password_dialog.cpython-311.pyc
+ ┃ ┃ ┗ visitor_checkout_dialog.cpython-311.pyc
+ ┃ ┣ connection_settings_dialog.py
+ ┃ ┣ export_data_dialog.py
+ ┃ ┣ forgot_password_dialog.py
+ ┃ ┣ reset_password_dialog.py
+ ┃ ┣ update_dialog.py
+ ┃ ┗ visitor_checkout_dialog.py
+ ┣ dist
+ ┃ ┗ Access_Control_System
+ ┃ ┃ ┣ _internal
+ ┃ ┃ ┃ ┣ assets
+ ┃ ┃ ┃ ┃ ┣ icons
+ ┃ ┃ ┃ ┃ ┃ ┣ access_logs.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ add.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ arrow_back.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ arrow_forward.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ badge.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ building.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ cancel.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ check.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ check_in.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ check_out.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ close.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ dashboard.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ delete.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ edit.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ email.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ employees.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ export.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ eye.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ eye_off.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ field_config.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ help.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ home.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ id.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ info.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ loading.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ lock.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ login.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ logo.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ logout.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ menu.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ notifications.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ phone.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ profile.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ refresh.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ remove.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ report.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ save.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ search.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ settings.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ theme.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ theme_dark.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ theme_light.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ user.svg
+ ┃ ┃ ┃ ┃ ┃ ┣ visitors.svg
+ ┃ ┃ ┃ ┃ ┃ ┗ warning.svg
+ ┃ ┃ ┃ ┃ ┗ images
+ ┃ ┃ ┃ ┃ ┃ ┣ icta-desktop-logo1.png
+ ┃ ┃ ┃ ┃ ┃ ┣ icta1.jpg
+ ┃ ┃ ┃ ┃ ┃ ┣ ictalogo-light.png
+ ┃ ┃ ┃ ┃ ┃ ┗ ictaLogo_dark.png
+ ┃ ┃ ┃ ┣ bcrypt
+ ┃ ┃ ┃ ┃ ┗ _bcrypt.pyd
+ ┃ ┃ ┃ ┣ certifi
+ ┃ ┃ ┃ ┃ ┣ cacert.pem
+ ┃ ┃ ┃ ┃ ┗ py.typed
+ ┃ ┃ ┃ ┣ click-8.5.0.dist-info
+ ┃ ┃ ┃ ┃ ┣ licenses
+ ┃ ┃ ┃ ┃ ┃ ┗ LICENSE.txt
+ ┃ ┃ ┃ ┃ ┣ INSTALLER
+ ┃ ┃ ┃ ┃ ┣ METADATA
+ ┃ ┃ ┃ ┃ ┣ RECORD
+ ┃ ┃ ┃ ┃ ┗ WHEEL
+ ┃ ┃ ┃ ┣ cryptography
+ ┃ ┃ ┃ ┃ ┗ hazmat
+ ┃ ┃ ┃ ┃ ┃ ┗ bindings
+ ┃ ┃ ┃ ┃ ┃ ┃ ┗ _rust.pyd
+ ┃ ┃ ┃ ┣ cryptography-42.0.8.dist-info
+ ┃ ┃ ┃ ┃ ┣ INSTALLER
+ ┃ ┃ ┃ ┃ ┣ LICENSE
+ ┃ ┃ ┃ ┃ ┣ LICENSE.APACHE
+ ┃ ┃ ┃ ┃ ┣ LICENSE.BSD
+ ┃ ┃ ┃ ┃ ┣ METADATA
+ ┃ ┃ ┃ ┃ ┣ RECORD
+ ┃ ┃ ┃ ┃ ┣ REQUESTED
+ ┃ ┃ ┃ ┃ ┣ top_level.txt
+ ┃ ┃ ┃ ┃ ┗ WHEEL
+ ┃ ┃ ┃ ┣ importlib_metadata-9.0.0.dist-info
+ ┃ ┃ ┃ ┃ ┣ licenses
+ ┃ ┃ ┃ ┃ ┃ ┗ LICENSE
+ ┃ ┃ ┃ ┃ ┣ INSTALLER
+ ┃ ┃ ┃ ┃ ┣ METADATA
+ ┃ ┃ ┃ ┃ ┣ RECORD
+ ┃ ┃ ┃ ┃ ┣ top_level.txt
+ ┃ ┃ ┃ ┃ ┗ WHEEL
+ ┃ ┃ ┃ ┣ keyring-25.7.0.dist-info
+ ┃ ┃ ┃ ┃ ┣ licenses
+ ┃ ┃ ┃ ┃ ┃ ┗ LICENSE
+ ┃ ┃ ┃ ┃ ┣ entry_points.txt
+ ┃ ┃ ┃ ┃ ┣ INSTALLER
+ ┃ ┃ ┃ ┃ ┣ METADATA
+ ┃ ┃ ┃ ┃ ┣ RECORD
+ ┃ ┃ ┃ ┃ ┣ REQUESTED
+ ┃ ┃ ┃ ┃ ┣ top_level.txt
+ ┃ ┃ ┃ ┃ ┗ WHEEL
+ ┃ ┃ ┃ ┣ markupsafe
+ ┃ ┃ ┃ ┃ ┗ _speedups.cp311-win_amd64.pyd
+ ┃ ┃ ┃ ┣ markupsafe-3.0.3.dist-info
+ ┃ ┃ ┃ ┃ ┣ licenses
+ ┃ ┃ ┃ ┃ ┃ ┗ LICENSE.txt
+ ┃ ┃ ┃ ┃ ┣ INSTALLER
+ ┃ ┃ ┃ ┃ ┣ METADATA
+ ┃ ┃ ┃ ┃ ┣ RECORD
+ ┃ ┃ ┃ ┃ ┣ top_level.txt
+ ┃ ┃ ┃ ┃ ┗ WHEEL
+ ┃ ┃ ┃ ┣ psutil
+ ┃ ┃ ┃ ┃ ┗ _psutil_windows.pyd
+ ┃ ┃ ┃ ┣ PySide6
+ ┃ ┃ ┃ ┃ ┣ plugins
+ ┃ ┃ ┃ ┃ ┃ ┣ generic
+ ┃ ┃ ┃ ┃ ┃ ┃ ┗ qtuiotouchplugin.dll
+ ┃ ┃ ┃ ┃ ┃ ┣ iconengines
+ ┃ ┃ ┃ ┃ ┃ ┃ ┗ qsvgicon.dll
+ ┃ ┃ ┃ ┃ ┃ ┣ imageformats
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ qgif.dll
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ qicns.dll
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ qico.dll
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ qjpeg.dll
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ qpdf.dll
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ qsvg.dll
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ qtga.dll
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ qtiff.dll
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ qwbmp.dll
+ ┃ ┃ ┃ ┃ ┃ ┃ ┗ qwebp.dll
+ ┃ ┃ ┃ ┃ ┃ ┣ platforminputcontexts
+ ┃ ┃ ┃ ┃ ┃ ┃ ┗ qtvirtualkeyboardplugin.dll
+ ┃ ┃ ┃ ┃ ┃ ┣ platforms
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ qdirect2d.dll
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ qminimal.dll
+ ┃ ┃ ┃ ┃ ┃ ┃ ┣ qoffscreen.dll
+ ┃ ┃ ┃ ┃ ┃ ┃ ┗ qwindows.dll
+ ┃ ┃ ┃ ┃ ┃ ┗ styles
+ ┃ ┃ ┃ ┃ ┃ ┃ ┗ qmodernwindowsstyle.dll
+ ┃ ┃ ┃ ┃ ┣ translations
+ ┃ ┃ ┃ ┃ ┃ ┣ qtbase_en.qm
+ ┃ ┃ ┃ ┃ ┃ ┗ qt_en.qm
+ ┃ ┃ ┃ ┃ ┣ MSVCP140.dll
+ ┃ ┃ ┃ ┃ ┣ MSVCP140_1.dll
+ ┃ ┃ ┃ ┃ ┣ MSVCP140_2.dll
+ ┃ ┃ ┃ ┃ ┣ pyside6.abi3.dll
+ ┃ ┃ ┃ ┃ ┣ Qt6Core.dll
+ ┃ ┃ ┃ ┃ ┣ Qt6Gui.dll
+ ┃ ┃ ┃ ┃ ┣ Qt6Svg.dll
+ ┃ ┃ ┃ ┃ ┣ Qt6Widgets.dll
+ ┃ ┃ ┃ ┃ ┣ QtCore.pyd
+ ┃ ┃ ┃ ┃ ┣ QtGui.pyd
+ ┃ ┃ ┃ ┃ ┣ QtSvg.pyd
+ ┃ ┃ ┃ ┃ ┣ QtWidgets.pyd
+ ┃ ┃ ┃ ┃ ┣ VCRUNTIME140.dll
+ ┃ ┃ ┃ ┃ ┗ VCRUNTIME140_1.dll
+ ┃ ┃ ┃ ┣ pywin32_system32
+ ┃ ┃ ┃ ┃ ┗ pywintypes311.dll
+ ┃ ┃ ┃ ┣ shiboken6
+ ┃ ┃ ┃ ┃ ┣ MSVCP140.dll
+ ┃ ┃ ┃ ┃ ┣ Shiboken.pyd
+ ┃ ┃ ┃ ┃ ┣ shiboken6.abi3.dll
+ ┃ ┃ ┃ ┃ ┣ VCRUNTIME140.dll
+ ┃ ┃ ┃ ┃ ┗ VCRUNTIME140_1.dll
+ ┃ ┃ ┃ ┣ themes
+ ┃ ┃ ┃ ┃ ┣ base.qss.txt
+ ┃ ┃ ┃ ┃ ┣ dark.qss.txt
+ ┃ ┃ ┃ ┃ ┣ lightqss.txt
+ ┃ ┃ ┃ ┃ ┗ __init__.py
+ ┃ ┃ ┃ ┣ werkzeug-3.0.6.dist-info
+ ┃ ┃ ┃ ┃ ┣ INSTALLER
+ ┃ ┃ ┃ ┃ ┣ LICENSE.txt
+ ┃ ┃ ┃ ┃ ┣ METADATA
+ ┃ ┃ ┃ ┃ ┣ RECORD
+ ┃ ┃ ┃ ┃ ┣ REQUESTED
+ ┃ ┃ ┃ ┃ ┗ WHEEL
+ ┃ ┃ ┃ ┣ win32
+ ┃ ┃ ┃ ┃ ┣ win32api.pyd
+ ┃ ┃ ┃ ┃ ┣ win32cred.pyd
+ ┃ ┃ ┃ ┃ ┣ win32evtlog.pyd
+ ┃ ┃ ┃ ┃ ┗ _win32sysloader.pyd
+ ┃ ┃ ┃ ┣ base_library.zip
+ ┃ ┃ ┃ ┣ icon.ico
+ ┃ ┃ ┃ ┣ libcrypto-1_1.dll
+ ┃ ┃ ┃ ┣ libffi-8.dll
+ ┃ ┃ ┃ ┣ libssl-1_1.dll
+ ┃ ┃ ┃ ┣ LICENSE.txt
+ ┃ ┃ ┃ ┣ pyexpat.pyd
+ ┃ ┃ ┃ ┣ python3.dll
+ ┃ ┃ ┃ ┣ python311.dll
+ ┃ ┃ ┃ ┣ select.pyd
+ ┃ ┃ ┃ ┣ settings-icon.ico
+ ┃ ┃ ┃ ┣ sqlite3.dll
+ ┃ ┃ ┃ ┣ unicodedata.pyd
+ ┃ ┃ ┃ ┣ VCRUNTIME140.dll
+ ┃ ┃ ┃ ┣ VCRUNTIME140_1.dll
+ ┃ ┃ ┃ ┣ version.txt
+ ┃ ┃ ┃ ┣ _asyncio.pyd
+ ┃ ┃ ┃ ┣ _bz2.pyd
+ ┃ ┃ ┃ ┣ _cffi_backend.cp311-win_amd64.pyd
+ ┃ ┃ ┃ ┣ _ctypes.pyd
+ ┃ ┃ ┃ ┣ _decimal.pyd
+ ┃ ┃ ┃ ┣ _hashlib.pyd
+ ┃ ┃ ┃ ┣ _lzma.pyd
+ ┃ ┃ ┃ ┣ _multiprocessing.pyd
+ ┃ ┃ ┃ ┣ _overlapped.pyd
+ ┃ ┃ ┃ ┣ _queue.pyd
+ ┃ ┃ ┃ ┣ _socket.pyd
+ ┃ ┃ ┃ ┣ _sqlite3.pyd
+ ┃ ┃ ┃ ┣ _ssl.pyd
+ ┃ ┃ ┃ ┗ _uuid.pyd
+ ┃ ┃ ┗ Access_Control_System.exe
+ ┣ hooks
+ ┃ ┗ hook-pkg_resources.py
+ ┣ icons
+ ┃ ┣ dashboard1.png
+ ┃ ┣ dashboard2.png
+ ┃ ┣ hill_icon.jpg
+ ┃ ┣ home1.png
+ ┃ ┣ home2.png
+ ┃ ┣ logout1.png
+ ┃ ┣ logout2.png
+ ┃ ┣ settings1.png
+ ┃ ┣ settings2.png
+ ┃ ┣ students1.png
+ ┃ ┣ students2.png
+ ┃ ┣ teacher1.png
+ ┃ ┗ teacher2.png
+ ┣ installer
+ ┃ ┗ Access_Control_System_1.2.5_Payload.exe
+ ┣ logs
+ ┃ ┗ app_20261109.log
+ ┣ pages
+ ┃ ┣ __pycache__
+ ┃ ┃ ┣ access_logs_page.cpython-311.pyc
+ ┃ ┃ ┣ base_page.cpython-311.pyc
+ ┃ ┃ ┣ change_password_dialog.cpython-311.pyc
+ ┃ ┃ ┣ classes_page.cpython-311.pyc
+ ┃ ┃ ┣ dashboard_page.cpython-311.pyc
+ ┃ ┃ ┣ employees_page.cpython-311.pyc
+ ┃ ┃ ┣ fees_page.cpython-311.pyc
+ ┃ ┃ ┣ field_config_page.cpython-311.pyc
+ ┃ ┃ ┣ login_page.cpython-311.pyc
+ ┃ ┃ ┣ profile_dialog.cpython-311.pyc
+ ┃ ┃ ┣ report_page.cpython-311.pyc
+ ┃ ┃ ┣ settings_page.cpython-311.pyc
+ ┃ ┃ ┣ signin_form.cpython-311.pyc
+ ┃ ┃ ┣ signup_form.cpython-311.pyc
+ ┃ ┃ ┣ students_page.cpython-311.pyc
+ ┃ ┃ ┣ teachers_page.cpython-311.pyc
+ ┃ ┃ ┣ user_management_page.cpython-311.pyc
+ ┃ ┃ ┣ visitors_page.cpython-311.pyc
+ ┃ ┃ ┗ __init__.cpython-311.pyc
+ ┃ ┣ access_logs_page.py
+ ┃ ┣ base_page.py
+ ┃ ┣ change_password_dialog.py
+ ┃ ┣ dashboard_page.py
+ ┃ ┣ employees_page.py
+ ┃ ┣ field_config_page.py
+ ┃ ┣ login_page.py
+ ┃ ┣ profile_dialog.py
+ ┃ ┣ report_page.py
+ ┃ ┣ settings_page.py
+ ┃ ┣ signin_form.py
+ ┃ ┣ signup_form.py
+ ┃ ┣ user_management_page.py
+ ┃ ┣ visitors_page.py
+ ┃ ┗ __init__.py
+ ┣ resources
+ ┃ ┣ __pycache__
+ ┃ ┃ ┣ icons.cpython-311.pyc
+ ┃ ┃ ┗ __init__.cpython-311.pyc
+ ┃ ┣ icons.py
+ ┃ ┣ resources.qrc
+ ┃ ┣ resources_rc.py
+ ┃ ┗ __init__.py
+ ┣ themes
+ ┃ ┣ base.qss.txt
+ ┃ ┣ dark.qss.txt
+ ┃ ┣ lightqss.txt
+ ┃ ┗ __init__.py
+ ┣ ui
+ ┃ ┣ __pycache__
+ ┃ ┃ ┣ ui_index.cpython-311.pyc
+ ┃ ┃ ┗ __init__.cpython-311.pyc
+ ┃ ┣ index.ui.txt
+ ┃ ┗ __init__.py
+ ┣ utils
+ ┃ ┣ __pycache__
+ ┃ ┃ ┣ access_control.cpython-311.pyc
+ ┃ ┃ ┣ data_loader.cpython-311.pyc
+ ┃ ┃ ┣ icon_loader.cpython-311.pyc
+ ┃ ┃ ┣ icon_manager.cpython-311.pyc
+ ┃ ┃ ┣ path_utils.cpython-311.pyc
+ ┃ ┃ ┗ __init__.cpython-311.pyc
+ ┃ ┣ access_control.py
+ ┃ ┣ audit_logger.py
+ ┃ ┣ data_loader.py
+ ┃ ┣ icon_loader.py
+ ┃ ┣ icon_manager.py
+ ┃ ┣ path_utils.py
+ ┃ ┣ window_watcher.py
+ ┃ ┗ __init__.py
+ ┣ widgets
+ ┃ ┣ __pycache__
+ ┃ ┃ ┣ components.cpython-311.pyc
+ ┃ ┃ ┣ dashboard.cpython-311.pyc
+ ┃ ┃ ┣ data_table.cpython-311.pyc
+ ┃ ┃ ┣ floating_label_input.cpython-311.pyc
+ ┃ ┃ ┣ header.cpython-311.pyc
+ ┃ ┃ ┣ password_strength_meter.cpython-311.pyc
+ ┃ ┃ ┣ sidebar.cpython-311.pyc
+ ┃ ┃ ┣ splash_screen.cpython-311.pyc
+ ┃ ┃ ┣ theme_toggle.cpython-311.pyc
+ ┃ ┃ ┗ __init__.cpython-311.pyc
+ ┃ ┣ components.py
+ ┃ ┣ dashboard.py
+ ┃ ┣ data_table.py
+ ┃ ┣ floating_label_input.py
+ ┃ ┣ header.py
+ ┃ ┣ password_strength_meter.py
+ ┃ ┣ sidebar.py
+ ┃ ┣ splash_screen.py
+ ┃ ┗ __init__.py
+ ┣ __pycache__
+ ┃ ┣ config.cpython-311.pyc
+ ┃ ┗ main.cpython-311.pyc
+ ┣ bootstrap.iss
+ ┣ building-steps.txt
+ ┣ build_installer.bat
+ ┣ config.py
+ ┣ force_cleanup.bat
+ ┣ LICENSE.txt
+ ┣ main-spec-last-stable-106mb-output.txt
+ ┣ main.py
+ ┣ main.spec
+ ┣ main.spec.txt
+ ┣ payload.iss
+ ┣ preload_icons.py
+ ┣ pysidedeploy.spec
+ ┣ pyside_app_demo.exe
+ ┣ setup.iss
+ ┣ stylesqss.txt
+ ┣ test_empty.py
+ ┣ test_imports.py
+ ┣ version.txt
+ ┗ version_info.txt

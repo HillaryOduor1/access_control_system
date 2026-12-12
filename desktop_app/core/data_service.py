@@ -837,7 +837,7 @@ class DataService(QObject):
             logger.warning(f"get_user: local lookup failed: {e}")
             return None
 
-    def create_user(self, payload: Dict) -> Dict:
+    '''def create_user(self, payload: Dict) -> Dict:
         """
         Create a user.
 
@@ -852,7 +852,62 @@ class DataService(QObject):
 
         self.db.create_local_user(payload)
         self.operation_completed.emit("create_user", True)
-        return {"status": "created", "source": "local"}
+        return {"status": "created", "source": "local"}'''
+    def create_user(self, payload: Dict) -> Dict:
+        """
+        Create a user account.
+
+        Order of operations:
+          1. Insert into the local SQLite users table first — this is
+             what makes offline login work and what mirrors the
+             server account on this machine.
+          2. If online, POST to /users. The backend requires OTP
+             verification, which signup_form.py already performs.
+          3. If the POST fails, keep the local account and record
+             the failure — the user can still log in offline.
+        """
+        password = payload.get("password")
+        local_row = None
+
+        # Step 1 — local insert (idempotent: duplicate usernames raise,
+        # so catch and continue if it already exists).
+        try:
+            local_row = self.db.create_local_user(payload)
+            logger.info(
+                f"create_user: local insert succeeded (id={local_row})"
+            )
+        except Exception as e:
+            logger.warning(
+                f"create_user: local insert skipped/failed: {e}"
+            )
+
+        # Step 2 — remote POST
+        if self._is_online():
+            try:
+                result = self.api.request("POST", "/users", json=payload)
+                self.operation_completed.emit("create_user", True)
+                return {**result, "source": "api"}
+            except Exception as e:
+                logger.warning(
+                    f"create_user: remote POST failed, keeping local: {e}"
+                )
+                if local_row is not None:
+                    self.operation_completed.emit("create_user", True)
+                    return {
+                        "status": "created_local_only",
+                        "source": "local",
+                        "id": local_row,
+                        "warning": str(e),
+                    }
+                raise
+
+        # Offline
+        self.operation_completed.emit("create_user", True)
+        return {
+            "status": "created_offline",
+            "source": "local",
+            "id": local_row,
+        }
 
     def update_user(self, user_id, payload: Dict) -> Dict:
         """

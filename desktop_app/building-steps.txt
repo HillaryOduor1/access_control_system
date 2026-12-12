@@ -1,0 +1,219 @@
+Below is the complete build procedure, from a clean source tree to a distributable installer. Copy each block into PowerShell as instructed.
+
+0. One-time setup
+Open PowerShell, cd to the project root:
+
+powershell
+cd C:\Users\Julliana\Desktop\access-control-system-python
+Confirm both Inno Setup and the venvs exist:
+
+powershell
+Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+Test-Path ".\venv\Scripts\python.exe"
+
+Both should print True. If not, install Inno Setup 6 from https://jrsoftware.org/isdl.php and recreate the venv.
+
+Optional one-time PATH addition so iscc works anywhere:
+
+powershell
+[Environment]::SetEnvironmentVariable(
+    "Path",
+    [Environment]::GetEnvironmentVariable("Path", "User") + ";C:\Program Files (x86)\Inno Setup 6",
+    "User"
+)
+Close and reopen PowerShell after this so the new PATH takes effect.
+
+
+1. Bump the version (only when releasing a new build)
+Skip this on the very first build. On subsequent releases, edit these two files:
+
+desktop_app\version.txt — change to the new version, e.g. 1.2.6.
+
+desktop_app\bootstrap.iss — change the version macros:
+
+ini
+#define AppVersion       "1.2.6"
+#define PayloadURL       "https://your-host/access-control/Access_Control_System_1.2.6_Payload.exe"
+#define PayloadFileName  "Access_Control_System_1.2.6_Payload.exe"
+Do not forget to update the URL, because the payload file name changes with the version.
+
+2. Clean previous build artifacts
+powershell
+cd C:\Users\Julliana\Desktop\access-control-system-python\desktop_app
+Remove-Item -Recurse -Force .\build -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force .\dist -ErrorAction SilentlyContinue
+Remove-Item -Force .\installer\*.exe -ErrorAction SilentlyContinue
+
+3. Activate the desktop venv
+The build must run against a venv that has PyInstaller, PySide6, httpx, psutil, and nothing else heavy:
+
+powershell
+.\..\venv\Scripts\Activate.ps1
+You should see (venv) appear in the prompt. Verify PyInstaller and PySide6:
+
+powershell
+pyinstaller --version
+python -c "import PySide6, httpx, psutil; print('ok')"
+Expected output: a PyInstaller version number, then ok.
+
+4. Build the app with PyInstaller
+powershell
+pyinstaller --clean --noconfirm main.spec
+This takes 1–3 minutes. When it finishes, verify the output:
+
+powershell
+$dist = ".\dist\Access_Control_System"
+Test-Path "$dist\Access_Control_System.exe"
+
+# Total size
+"{0:N1} MB" -f ((Get-ChildItem $dist -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
+Expected: True then something in the 70–75 MB range.
+
+Now run the compiled app once to confirm it works before wrapping it:
+
+powershell
+& "$dist\Access_Control_System.exe"
+Log in, click through a few pages, then close. If it launches and behaves, proceed.
+
+5. Build the payload installer (the ~30 MB file)
+powershell
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" payload.iss
+Confirm it produced a file:
+
+powershell
+Get-ChildItem .\installer\*.exe |
+    Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB,2)}} |
+    Format-Table -AutoSize
+You should see Access_Control_System_1.2.5_Payload.exe at roughly 25–35 MB (the exact size depends on the version embedded in payload.iss).
+
+Test the payload installer locally before uploading anything:
+
+powershell
+.\installer\Access_Control_System_1.2.5_Payload.exe
+Walk through the wizard. Install to the default location, launch from the shortcut, verify it works. Then uninstall via Add/Remove Programs so you are testing from a clean state next time.
+
+6. Upload the payload to your host
+The payload installer is what the bootstrap downloads. Pick one of these:
+
+GitHub Releases (free, easy):
+
+powershell
+# If you have the GitHub CLI installed:
+gh release create v1.2.5 `
+    .\installer\Access_Control_System_1.2.5_Payload.exe `
+    --title "v1.2.5" `
+    --notes "Release notes here"
+Or upload through the GitHub website: create a new release, attach the .exe, then copy the direct asset URL. It will look like:
+
+text
+https://github.com/your-org/your-repo/releases/download/v1.2.5/Access_Control_System_1.2.5_Payload.exe
+Any HTTPS host — Azure Blob, S3, Cloudflare R2, your own server. Just make sure the URL returns the file directly (no HTML login page).
+
+Test the URL in a browser. It must download the .exe directly.
+
+7. Point the bootstrap at the uploaded payload
+Open desktop_app\bootstrap.iss in a text editor. Change:
+
+ini
+#define PayloadURL  "https://REPLACE-WITH-YOUR-HOST/Access_Control_System_1.2.5_Payload.exe"
+to the real URL from step 6.
+
+8. Build the bootstrap installer (the ~2 MB file)
+powershell
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" bootstrap.iss
+Confirm:
+
+powershell
+Get-ChildItem .\installer\Access_Control_System_Setup.exe |
+    Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB,2)}} |
+    Format-Table -AutoSize
+Expected: roughly 2 MB.
+
+9. Test the full user flow
+Do this on a different machine if you can, or at minimum after uninstalling the app from the current one.
+
+Copy installer\Access_Control_System_Setup.exe to a scratch folder.
+
+Uninstall any previous copy via Add/Remove Programs.
+
+Double-click the setup file.
+
+Watch it download the payload from your host and install silently.
+
+Launch from the shortcut and verify.
+
+If it fails with "Could not download", the URL is wrong or the host is returning HTML instead of the file. Right-click the file on your host and verify the "download" gives the .exe directly.
+
+10. Rebuild after future code changes
+After you make code changes, you only need to rebuild the chain that changed:
+
+Only Python code changed (pages/*.py, core/*.py, etc.):
+
+powershell
+# 1. Bump version.txt and bootstrap.iss macros
+# 2. Rebuild the app
+Remove-Item -Recurse -Force .\build, .\dist
+pyinstaller --clean --noconfirm main.spec
+
+# 3. Rebuild the payload
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" payload.iss
+
+# 4. Upload the new payload to your host
+# 5. Update PayloadURL in bootstrap.iss
+# 6. Rebuild the bootstrap
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" bootstrap.iss
+
+# 7. Distribute the new bootstrap
+Only the installer UI text changed (e.g. new license text in payload.iss):
+
+Rebuild payload.iss and re-upload. The bootstrap only needs rebuilding if its own text changed or the payload URL changed.
+
+Only bootstrap.iss changed (e.g. new download message):
+
+powershell
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" bootstrap.iss
+11. Publish the update to running clients
+The desktop app already has automatic update checking. To trigger it:
+
+Bump version.txt and rebuild the app (step 4).
+
+Rebuild and upload the payload (steps 5–6).
+
+Edit backend/static/version.json on your FastAPI server:
+
+json
+{
+  "version": "1.2.6",
+  "min_supported": "1.0.0",
+  "url": "https://your-host/access-control/Access_Control_System_1.2.6_Payload.exe",
+  "sha256": "<paste the SHA-256 of the payload>",
+  "notes": "Fixes crash on login with capital letters.",
+  "mandatory": false
+}
+Compute the SHA-256 with:
+
+powershell
+Get-FileHash .\installer\Access_Control_System_1.2.6_Payload.exe -Algorithm SHA256
+Restart the FastAPI backend if you don't have hot-reload enabled.
+
+Running clients will detect the new version within 6 hours (or when the user clicks Check for Updates in Settings).
+
+Quick reference
+Task	Command
+Clean build artifacts	Remove-Item -Recurse -Force .\build, .\dist
+Build the app	pyinstaller --clean --noconfirm main.spec
+Build the payload installer	& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" payload.iss
+Build the bootstrap installer	& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" bootstrap.iss
+Size of a file	"{0:N1} MB" -f ((Get-Item .\installer\X.exe).Length / 1MB)
+SHA-256	Get-FileHash .\installer\X.exe -Algorithm SHA256
+If something goes wrong
+pyinstaller: command not found — the venv is not activated. Run .\..\venv\Scripts\Activate.ps1 first.
+
+iscc: command not found — either the PATH addition hasn't taken effect (close and reopen PowerShell) or Inno Setup isn't installed. Use the full path & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" as a workaround.
+
+Unable to find 'styles.qss' when adding binary and data files — the file was deleted or moved. Either restore it at desktop_app\styles.qss, or edit main.spec to remove the styles.qss entry (the app falls back to themes/*.qss).
+
+Payload installer compiles but "Could not download" when the bootstrap runs — the PayloadURL is wrong, or the host is not returning the raw file. Test the URL in a browser: it must begin downloading the .exe, not open an HTML page.
+
+The compiled app works in dist but the installed version crashes — you forgot to rebuild the payload installer after rebuilding the app. The bootstrap always downloads whatever payload was last uploaded, regardless of what's on your local disk.
+

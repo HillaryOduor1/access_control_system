@@ -94,7 +94,14 @@ class MainApp(QMainWindow):
         self._restore_window_geometry()
 
         # Login page
+        #self.show_login_page(show_window=False)
+        # Login page
         self.show_login_page(show_window=False)
+
+        # First-launch network gate — must run after the window is shown
+        # by the splash transition (ApplicationLoader._transition_to_main).
+        if self._should_run_first_launch_gate():
+            QTimer.singleShot(200, self._run_first_launch_gate)
 
         # Global shortcuts
         self._register_global_shortcuts()
@@ -265,6 +272,62 @@ class MainApp(QMainWindow):
                 except Exception:
                     pass
 
+    # ==================================================================
+    # FIRST-LAUNCH NETWORK GATE
+    # ==================================================================
+
+    def _should_run_first_launch_gate(self) -> bool:
+        """Run the gate only on a truly-fresh install with no cached session."""
+        try:
+            if self.auth_manager.has_persisted_session():
+                return False
+        except Exception:
+            pass
+        try:
+            return bool(Config.is_first_run())
+        except Exception:
+            return True
+
+    def _run_first_launch_gate(self):
+        """
+        Probe the backend. On success, mark first_run complete and let
+        the login page become usable. On failure, show the "no internet"
+        modal and close the app.
+
+        Runs on the GUI thread but delegates the probe to a worker
+        thread inside FirstLaunchGate, so the UI never freezes.
+        """
+        if self._is_closing:
+            return
+
+        logger.info("MainApp: running first-launch network gate")
+
+        try:
+            from dialogs.first_launch_dialog import FirstLaunchGate
+        except Exception as e:
+            logger.error(f"FirstLaunchGate unavailable: {e}")
+            Config.mark_first_run_complete()
+            return
+
+        gate = FirstLaunchGate(self.api_client, parent=self)
+        online = gate.exec_probe()
+
+        if online:
+            Config.mark_first_run_complete()
+            logger.info("MainApp: first-launch gate passed")
+            return
+
+        logger.warning("MainApp: first-launch gate failed — no internet")
+        from PySide6.QtWidgets import QMessageBox
+        QMessageBox.critical(
+            self,
+            "No internet connection",
+            "No internet connection.\n\n"
+            "Please connect to a network for initial setup.\n\n"
+            "You will be able to sign in and work offline after the "
+            "first successful connection.",
+        )
+        self.close()
     # ==================================================================
     # LOGIN PAGE
     # ==================================================================

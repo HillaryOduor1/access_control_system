@@ -12,6 +12,7 @@ Fixes in this revision
   doesn't exist during signup.
 """
 import asyncio
+import secrets
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -439,7 +440,212 @@ async def verify_otp(otp_request: OTPVerifyRequest, request: Request):
     )
 
     return {"success": True, "message": "Email verified successfully"}
+# ============================================================================
+# Password Reset (self-service, no sign-in required)
+# ============================================================================
+#
+# Flow matches dialogs/forgot_password_dialog.py:
+#   1. POST /auth/password/request  {email}
+#      -> sends a 6-digit OTP via email
+#   2. POST /auth/password/verify   {email, otp}
+#      -> returns a single-use reset_token (valid 10 minutes)
+#   3. POST /auth/password/complete {email, reset_token, new_password}
+#      -> validates the token and updates the password
+#
+# Security notes:
+# - /request always returns success to prevent user enumeration
+# - /verify and /complete are rate-limited per (IP, email)
+# - reset_token is single-use (marked used in the DB on success)
+# - successful reset bumps token_version, invalidating all sessions
+#
+# Requires a `password_resets` collection. A TTL index on `expires_at`
+# (expireAfterSeconds=0) is recommended; see the note at the bottom.
 
+class PasswordResetRequest(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetVerify(BaseModel):
+    email: EmailStr
+    otp: str = Field(..., min_length=6, max_length=6)
+
+
+class PasswordResetComplete(BaseModel):
+    email: EmailStr
+    reset_token: str = Field(..., min_length=16)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
+RESET_TOKEN_TTL_MINUTES = 10
+
+
+@router.post("/password/request")
+async def password_reset_request(
+    body: PasswordResetRequest,
+    background_tasks: BackgroundTasks,
+    request: Request,
+):
+    """Send a password-reset OTP. Always returns success."""
+    client_ip = await get_client_ip(request)
+    normalized_email = normalize_email(body.email)
+
+    rate_result = await rate_limit_service.is_rate_limited(
+        f"{client_ip}:{normalized_email}:password_reset",
+        "/auth/password/request",
+    )
+    if rate_result["limited"]:
+        reset_seconds = int(
+            (rate_result["reset_at"] - get_utc_now()).total_seconds()
+        )
+        raise HTTPException(
+            429,
+            f"Too many requests. Please try again in {reset_seconds} seconds.",
+        )
+
+    user = await db.users.find_one(
+        {"email": normalized_email, "is_active": True}
+    )
+
+    # Never reveal whether the email exists.
+    if user:
+        otp = otp_service.generate_otp()
+        await otp_service.store_otp(normalized_email, "password_reset", otp)
+        background_tasks.add_task(
+            _safe_send_otp_email,
+            normalized_email,
+            otp,
+            "password_reset",
+        )
+        logger.info(
+            f"Password reset OTP queued for user "
+            f"id={user.get('_id')} email={normalized_email}"
+        )
+    else:
+        logger.info(
+            f"Password reset requested for unknown email "
+            f"{normalized_email} (silently ignored)"
+        )
+
+    return {
+        "success": True,
+        "message": "If this email is registered, a code has been sent.",
+    }
+
+
+@router.post("/password/verify")
+async def password_reset_verify(
+    body: PasswordResetVerify,
+    request: Request,
+):
+    """Exchange a valid OTP for a single-use reset token."""
+    client_ip = await get_client_ip(request)
+    normalized_email = normalize_email(body.email)
+
+    rate_result = await rate_limit_service.is_rate_limited(
+        f"{client_ip}:{normalized_email}:password_reset",
+        "/auth/password/verify",
+    )
+    if rate_result["limited"]:
+        raise HTTPException(
+            429, "Too many attempts. Please try again later."
+        )
+
+    result = await otp_service.verify_otp(
+        normalized_email, "password_reset", body.otp
+    )
+    if not result["success"]:
+        raise HTTPException(400, result["message"])
+
+    user = await db.users.find_one(
+        {"email": normalized_email, "is_active": True}
+    )
+    if not user:
+        # OTP was technically valid but no active user exists
+        raise HTTPException(400, "Invalid or expired code")
+
+    reset_token = secrets.token_urlsafe(32)
+    now = get_utc_now()
+
+    await db.password_resets.insert_one({
+        "email": normalized_email,
+        "token": reset_token,
+        "user_id": user["_id"],
+        "created_at": now,
+        "expires_at": now + timedelta(minutes=RESET_TOKEN_TTL_MINUTES),
+        "used": False,
+    })
+
+    logger.info(
+        f"Password reset token issued for user id={user.get('_id')}"
+    )
+    return {
+        "success": True,
+        "reset_token": reset_token,
+        "expires_in": RESET_TOKEN_TTL_MINUTES * 60,
+    }
+
+
+@router.post("/password/complete")
+async def password_reset_complete(
+    body: PasswordResetComplete,
+    request: Request,
+):
+    """Consume the reset token and update the user's password."""
+    client_ip = await get_client_ip(request)
+    normalized_email = normalize_email(body.email)
+
+    rate_result = await rate_limit_service.is_rate_limited(
+        f"{client_ip}:{normalized_email}:password_reset",
+        "/auth/password/complete",
+    )
+    if rate_result["limited"]:
+        raise HTTPException(
+            429, "Too many attempts. Please try again later."
+        )
+
+    record = await db.password_resets.find_one({
+        "email": normalized_email,
+        "token": body.reset_token,
+        "used": False,
+        "expires_at": {"$gt": get_utc_now()},
+    })
+    if not record:
+        raise HTTPException(
+            400, "Reset session expired or invalid. Please start over."
+        )
+
+    is_valid, error = password_service.validate_password(body.new_password)
+    if not is_valid:
+        raise HTTPException(400, error)
+
+    new_hash = password_service.hash_password(body.new_password)
+    user_id_str = str(record["user_id"])
+
+    if await password_service.check_password_history(user_id_str, new_hash):
+        raise HTTPException(
+            400,
+            "You have used this password recently. "
+            "Please choose a different password.",
+        )
+
+    await db.users.update_one(
+        {"_id": record["user_id"]},
+        {
+            "$set": {"password_hash": new_hash},
+            "$inc": {"token_version": 1},   # invalidate all sessions
+        },
+    )
+    await password_service.add_to_history(user_id_str, new_hash)
+
+    await db.password_resets.update_one(
+        {"_id": record["_id"]}, {"$set": {"used": True}}
+    )
+
+    logger.info(
+        f"Password reset completed for user id={record['user_id']} "
+        f"from {client_ip}"
+    )
+    return {"success": True, "message": "Password reset successfully."}
 
 # ============================================================================
 # Email Check Endpoint

@@ -1048,9 +1048,48 @@ class SignUpForm(QWidget):
                         "destructive")
             return
 
+        '''def _on_success(result):
+            self._signup_attempts = 0
+            self._locked_until = None
+            self._toast(
+                "Account Created",
+                "Your account has been created successfully! "
+                "Please sign in.",
+                "success",
+                3500,
+            )
+            self._clear_form()
+            QTimer.singleShot(800, self.switch_to_signin.emit)'''
         def _on_success(result):
             self._signup_attempts = 0
             self._locked_until = None
+
+            # Mirror the new account into the local SQLite table so the
+            # user can sign in even when the backend is unreachable.
+            # password is the plaintext string captured above; the
+            # local DB hashes it with werkzeug before storage.
+            try:
+                self.auth_manager.db.create_local_user({
+                    "username":   self.data.get("email", ""),
+                    "password":   password,
+                    "full_name":  (
+                        f"{self.data.get('first_name', '')} "
+                        f"{self.data.get('last_name', '')}".strip()
+                    ),
+                    "email":      self.data.get("email", ""),
+                    "role":       self.data.get("role", "staff"),
+                    "is_active":  True,
+                })
+                logger.info(
+                    f"Local user mirror created for "
+                    f"{self.data.get('email', '')}"
+                )
+            except Exception as e:
+                # Non-fatal: the server account still works.
+                logger.warning(
+                    f"Local user mirror creation failed (non-fatal): {e}"
+                )
+
             self._toast(
                 "Account Created",
                 "Your account has been created successfully! "
